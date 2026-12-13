@@ -30,7 +30,7 @@ The source is in `simple-src/`, and the built page in `simple/` is committed so 
     npm run dev      # preview while editing
     npm run build    # write the finished page to ../simple
 
-- `src/content.ts`: projects, skills, and contact details. A project's picture is `public/posters/<id>.webp`
+- `src/content.ts`: projects, skills, and contact details.
 - `src/App.tsx`: the page
 - `src/scene.ts`: the 3D mountain lake
 - `src/beui/`: component source copied from beUI (MIT licence, included)

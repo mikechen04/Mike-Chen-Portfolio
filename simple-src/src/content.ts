@@ -3,7 +3,6 @@ export const kinds = ['All', 'Websites', 'Discord bots', 'Tools'] as const;
 export type Kind = (typeof kinds)[number];
 export type Project = { id: string; kind: Kind; name: string; text: string; href: string; action: string; stat?: [number, string] };
 
-// id is the poster's file name in public/posters
 export const projects: Project[] = [
   { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], text: 'A cozy social hub for osu! players to meet, connect, and find new friends. Now retired.', href: 'https://circle.aheriez.cafe/', action: 'Visit circle' },
   { id: 'island', kind: 'Websites', name: 'MCCI Island Exchange Tracker', text: 'Market flipping and tracking tool for MCCI players.', href: 'https://mikechen04.github.io/IEtracker/', action: 'Open the tracker' },

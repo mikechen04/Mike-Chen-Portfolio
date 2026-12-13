@@ -32,17 +32,11 @@ function Card({ p, wide }: { p: Project; wide: boolean }) {
   return (
     <motion.li layout={!reduce} transition={SPRING_LAYOUT} initial={reduce ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: .12 } }} className={wide ? 'sm:col-span-2' : ''}>
       <TiltCard max={wide ? 3 : 6} glare={false} className="h-full">
-        <a href={p.href} target="_blank" rel="noopener" className={`group flex h-full flex-col overflow-hidden rounded-2xl bg-card ${wide ? 'md:flex-row' : ''}`}>
-          <picture className={wide ? 'contents' : 'block'}>
-            {wide && <source media="(min-width: 768px)" srcSet="posters/circle-wide.svg" />}
-            <img src={`posters/${p.id}.webp`} alt="" width={1024} height={512} loading={wide ? 'eager' : 'lazy'} className={`block aspect-[2/1] w-full object-cover ${wide ? 'md:aspect-auto md:min-h-[300px] md:w-[58%]' : ''}`} />
-          </picture>
-          <div className="flex flex-1 flex-col p-5">
-            <h3 className="font-head text-[26px] leading-[1.1] font-bold">{p.name}</h3>
+        <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl bg-card p-6">
+          <h3 className="font-head text-[28px] leading-[1.1] font-bold">{p.name}</h3>
             {p.stat && <p className="mt-1 font-head text-xl font-semibold text-primary"><NumberTicker value={p.stat[0]} locale="en-US" /> {p.stat[1]}</p>}
-            <p className="mt-2 mb-4">{p.text}</p>
-            <span className="mt-auto flex items-center gap-1 font-medium text-primary underline-offset-4 group-hover:underline">{p.action}<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
-          </div>
+          <p className="mt-2 mb-5 max-w-[52ch]">{p.text}</p>
+          <span className="mt-auto flex items-center gap-1 font-medium text-primary underline-offset-4 group-hover:underline">{p.action}<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
         </a>
       </TiltCard>
     </motion.li>
