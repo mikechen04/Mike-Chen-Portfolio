@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/* beUI's theme tokens, in the sunset palette */
+:root {
+  color-scheme: light;
+  --background: #fff3ea;
+  --foreground: #25213f;
+  --card: #ffe3d3;
+  --muted-foreground: #514b70;
+  --border: #25213f26;
+  --primary: #b5331f;
+  --primary-foreground: #fff;
+  --ring: #b5331f;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Barlow", system-ui, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { background: var(--background); color: var(--foreground); font: 400 17px/1.55 var(--font-sans); overflow-x: clip; }
+  h1, h2 { font-family: var(--font-head); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+  h1 { font-size: clamp(46px, 6.2vw, 84px); letter-spacing: -.01em; }
+  h2 { font-size: clamp(36px, 4vw, 48px); }
+  strong { font-weight: 600; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+  header a:focus-visible, footer :is(a, button):focus-visible { outline-color: #ffd866; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+@layer components {
+  .wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(4vw, 16px); }
+  /* These colours are the picture until the 3D scene arrives */
+  .hero { height: clamp(600px, 92svh, 900px); background: linear-gradient(#3a4a7c, #8c74a4 34%, #fa9e76 58%, #3d3f63 58.2%, #6b5b82 66%, #fa9e76 80%, #fff3ea 97%); }
+  .hero::before { content: ""; position: absolute; inset: 0 0 auto; height: 110px; z-index: -1; background: linear-gradient(#2a2f5ecc, #2a2f5e00); }
+  .hero p, .hero h1 { text-shadow: 0 1px 14px #3a4a7c99; }
+  .link { padding: 10px 12px; border-radius: 8px; }
+  .link:hover { background: #25213f55; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding-inline: 20px; border: 2px solid currentColor; border-radius: 10px; font: 600 19px/1 var(--font-head); transition: background .15s, color .15s; }
+  .btn:hover { background: #fff3ea; color: #25213f; border-color: #fff3ea; }
+  .hero .btn:not(.solid, :hover) { background: #25213f66; }
+  .btn.solid { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.solid:hover { background: #8f2413; border-color: #8f2413; }
+  .skip { position: absolute; left: 16px; top: -80px; z-index: 5; padding: 12px; background: #25213f; color: #fff; }
+  .skip:focus { top: 10px; }
+}
