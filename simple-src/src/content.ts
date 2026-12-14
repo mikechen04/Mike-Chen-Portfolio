@@ -1,10 +1,10 @@
 // All the words and links on the simple page that change over time.
 export const kinds = ['All', 'Websites', 'Discord bots', 'Tools'] as const;
 export type Kind = (typeof kinds)[number];
-export type Project = { id: string; kind: Kind; name: string; text: string; href: string; action: string; stat?: [number, string] };
+export type Project = { id: string; kind: Kind; name: string; text: string; href: string; action: string; stat?: [number, string]; star?: boolean };
 
 export const projects: Project[] = [
-  { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], text: "A place for osu! players to find friends and chat. It's retired now, but the site is still up to look at.", href: 'https://osu.aheriez.cafe/', action: 'Visit circle' },
+  { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], star: true, text: "A place for osu! players to find friends and chat. It's retired now, but the site is still up to look at.", href: 'https://osu.aheriez.cafe/', action: 'Visit circle' },
   { id: 'island', kind: 'Websites', name: 'MCCI Island Exchange Tracker', text: 'Finds items on the MCC Island market that are listed below their usual price, so you can flip them.', href: 'https://mikechen04.github.io/IEtracker/', action: 'Open the tracker' },
   { id: 'deranker', kind: 'Websites', name: 'deranker checker', text: 'Type in an osu! username to see roughly how many of their plays are on score v2.', href: 'https://deranker.aheriez.cafe', action: 'Check a player' },
   { id: 'anime', kind: 'Websites', name: 'SharedAnime', text: "Add your friends' MyAnimeList or AniList usernames and see which anime you've all finished.", href: 'https://anime.aheriez.cafe/', action: 'Open SharedAnime' },
