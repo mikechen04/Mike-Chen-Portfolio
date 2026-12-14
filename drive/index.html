@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mike Chen | Software Engineer</title>
+<meta name="claude:search" content="Personal portfolio of a software engineer, told as a 3D night drive. Scrolling drives a small car from a roadside café at sunset past a billboard for each project to sunrise on the coast. Includes a star-tapping rhythm game and contact details.">
+<meta name="description" content="Mike Chen, CS graduate from UC Santa Cruz. Backend-focused software engineer. Selected work and contact.">
+<meta name="theme-color" content="#46598a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌠</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"><canvas id="world"></canvas></div>
+
+<header>
+  <a class="skip" href="#about">Skip to content</a>
+  <a class="brand" href="#hero">Mike Chen</a>
+  <a href="#about">About</a>
+  <a href="#projects">Work</a>
+  <a href="#contact">Contact</a>
+  <a class="quick" href="../index.html">Simple version</a>
+</header>
+
+<!-- Each data-stop is a place the car pulls up to. The camera for each one is in js/world.js -->
+<main>
+<section class="hero" id="hero" data-stop="hero" data-name="Café">
+  <div>
+    <h1>Hi, I'm Mike Chen</h1>
+    <p class="role">CS new grad from UC Santa Cruz, software engineer</p>
+    <p>I build web apps, APIs, and tools people actually use, from social platforms to billing backends.</p>
+    <div class="row">
+      <a class="btn" href="#projects">See my work</a>
+      <a class="btn alt" href="#contact">Get in touch</a>
+    </div>
+    <p class="short">Short on time? <a href="../index.html">See the simple version</a></p>
+  </div>
+</section>
+
+<section id="about" data-stop="about" data-name="About">
+  <div class="sign">
+    <h2>What I do</h2>
+    <p>I graduated in computer science from UC Santa Cruz in June 2026. I build backend APIs, React apps, and community tools.</p>
+    <p>Recent work includes usage metering and Stripe billing at FlyRank AI, and Django REST fleet reporting at GBCS Group.</p>
+    <p>I like taking ideas from zero to shipped and putting them in front of real users.</p>
+    <div class="live">
+      <img src="https://api.statusbadges.me/badge/status/153640661554298880?simple=true&style=for-the-badge" alt="Discord status" onerror="this.remove()">
+      <img src="https://api.statusbadges.me/badge/vscode/153640661554298880?style=for-the-badge" alt="VS Code activity" onerror="this.remove()">
+      <img src="https://api.statusbadges.me/badge/playing/153640661554298880?style=for-the-badge" alt="Game being played" onerror="this.remove()">
+      <a href="https://api.statusbadges.me/openspotify/153640661554298880" target="_blank" rel="noopener"><img src="https://api.statusbadges.me/badge/spotify/153640661554298880?style=for-the-badge" alt="Spotify activity" onerror="this.parentNode.remove()"></a>
+    </div>
+  </div>
+</section>
+
+<section class="right" id="menu" data-stop="menu" data-name="Tech menu">
+  <div class="sign wide">
+    <h2>On the menu</h2>
+    <p>Languages, frameworks, and tools I use regularly.</p>
+    <dl class="menu">
+      <div><dt>Languages</dt><dd>Python, JavaScript, TypeScript, C</dd></div>
+      <div><dt>Backend</dt><dd>FastAPI, Django REST, Flask, GraphQL, OAuth, Stripe</dd></div>
+      <div><dt>Frontend</dt><dd>React</dd></div>
+      <div><dt>Data</dt><dd>PostgreSQL, SQLite, Firebase</dd></div>
+      <div><dt>Shipping</dt><dd>Docker, Cloud Run, GitHub Actions, Git</dd></div>
+      <div><dt>Coursework</dt><dd>Data structures and algorithms, artificial intelligence, natural language processing, computer architecture</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- Odd projects have their billboard on the right, even ones on the left (class="right" moves the panel).
+     To add one, add an article here and a poster with the same name in js/posters.js -->
+<div id="projects">
+<article data-stop="circle" data-name="circle e-friend finder">
+  <div class="sign">
+    <p class="kind">Website, now retired</p>
+    <h3>circle e-friend finder</h3>
+    <p class="stat">4,000 signups at launch</p>
+    <p>A cozy social hub for osu! players to meet, connect, and find new friends.</p>
+    <img class="shot" src="circle-preview.png" width="1060" height="303" loading="lazy" alt="circle home page, headed find osu friends">
+    <div class="row"><a class="btn" href="https://osu.aheriez.cafe/" target="_blank" rel="noopener">Visit circle</a></div>
+  </div>
+</article>
+<article class="right" data-stop="island" data-name="Island Exchange Tracker">
+  <div class="sign">
+    <p class="kind">Website</p>
+    <h3>MCCI Island Exchange Tracker</h3>
+    <p>Market flipping and tracking tool for MCCI players.</p>
+    <div class="row"><a class="btn" href="https://mikechen04.github.io/IEtracker/" target="_blank" rel="noopener">Open the tracker</a></div>
+  </div>
+</article>
+<article data-stop="deranker" data-name="deranker checker">
+  <div class="sign">
+    <p class="kind">Website</p>
+    <h3>deranker checker</h3>
+    <p>Calculate an osu! player's scorev2 playcount quickly and accurately.</p>
+    <div class="row"><a class="btn" href="https://deranker.aheriez.cafe" target="_blank" rel="noopener">Check a player</a></div>
+  </div>
+</article>
+<article class="right" data-stop="anime" data-name="SharedAnime">
+  <div class="sign">
+    <p class="kind">Website</p>
+    <h3>SharedAnime</h3>
+    <p>Find the anime your entire group has all watched together.</p>
+    <div class="row"><a class="btn" href="https://anime.aheriez.cafe/" target="_blank" rel="noopener">Open SharedAnime</a></div>
+  </div>
+</article>
+<article data-stop="compat" data-name="Ultimate Compatibility Test">
+  <div class="sign">
+    <p class="kind">Website</p>
+    <h3>Ultimate Compatibility Test</h3>
+    <p>Compare two osu! players and calculate their compatibility score.</p>
+    <div class="row"><a class="btn" href="https://compatibility.aheriez.cafe/" target="_blank" rel="noopener">Take the test</a></div>
+  </div>
+</article>
+<article class="right" data-stop="bba" data-name="BBA Statistics Bot">
+  <div class="sign">
+    <p class="kind">Discord bot</p>
+    <h3>BBA Statistics Bot</h3>
+    <p class="stat">200 current users</p>
+    <p>Discord slash commands for live stat cards, head-to-head comparisons, and leaderboards.</p>
+    <div class="row"><a class="btn" href="https://github.com/mikechen04/bba-statistics" target="_blank" rel="noopener">View on GitHub</a></div>
+  </div>
+</article>
+<article data-stop="mikebot" data-name="MikeBot">
+  <div class="sign">
+    <p class="kind">Discord bot</p>
+    <h3>MikeBot</h3>
+    <p>General-purpose Discord bot with quality-of-life commands.</p>
+    <div class="row"><a class="btn" href="https://github.com/mikechen04/mike-bot" target="_blank" rel="noopener">View on GitHub</a></div>
+  </div>
+</article>
+<article class="right" data-stop="video" data-name="videotools">
+  <div class="sign">
+    <p class="kind">Tool</p>
+    <h3>videotools</h3>
+    <p>Download and trim videos from YouTube, TikTok, and more as MP3 or MP4.</p>
+    <div class="row"><a class="btn" href="https://github.com/mikechen04/videotools" target="_blank" rel="noopener">View on GitHub</a></div>
+  </div>
+</article>
+</div>
+
+<section class="stars" id="stars" data-stop="stars" data-name="Stargazing">
+  <h2>Pull over and look up</h2>
+  <p>Tap each star as its ring closes. Hit them in time and you draw the constellation. On a keyboard, aim with the mouse and press Z or X.</p>
+  <div class="play" id="play">
+    <canvas id="game" role="img" aria-label="Star-tapping rhythm game"></canvas>
+    <div class="over"><b id="result" role="status">Three constellations, 19 stars</b><button class="btn" id="start">Start</button></div>
+  </div>
+  <div class="bar"><span id="score">Score 0</span><span id="combo">Combo 0</span><label><input type="checkbox" id="sound" checked>Sound</label></div>
+</section>
+
+<section id="contact" data-stop="contact" data-name="Coast">
+  <div class="sign">
+    <h2>Let's work together</h2>
+    <p>Whether it's a project, an opportunity, or just a hello, reach out.</p>
+    <ul class="ways">
+      <li><span><small>Discord</small>aheriez</span><button class="btn" data-copy="aheriez" aria-label="Copy Discord username">Copy</button></li>
+      <li><span><small>Personal email</small>1027mikechen@gmail.com</span><button class="btn alt" data-copy="1027mikechen@gmail.com" aria-label="Copy personal email">Copy</button></li>
+      <li><span><small>UCSC email</small>mimichen@ucsc.edu</span><button class="btn alt" data-copy="mimichen@ucsc.edu" aria-label="Copy UCSC email">Copy</button></li>
+    </ul>
+    <div class="row">
+      <a class="btn alt" href="https://github.com/mikechen04" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn alt" href="https://www.linkedin.com/in/mike-chen-163733254/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <footer><p class="foot">&copy; 2026 Mike Chen. Built with three.js, <a href="https://statusbadges.me/start" target="_blank" rel="noopener">Status Badges</a>, and <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>.</p></footer>
+  </div>
+</section>
+</main>
+
+<nav id="trip" aria-label="Stops along the drive"></nav>
+<div id="slow" hidden>The 3D scene is running slowly on this device. <a href="../index.html">Open the simple version</a><button aria-label="Dismiss">&times;</button></div>
+<div id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

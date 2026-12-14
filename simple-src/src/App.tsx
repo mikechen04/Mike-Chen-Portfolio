@@ -90,7 +90,7 @@ export function App() {
           <p className="mt-3 max-w-[44ch] text-lg leading-normal">I build web apps, APIs, and tools people actually use, from social platforms to billing backends.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <a className="btn solid" href="#work">See my work</a>
-            <a className="btn" href="../index.html"><Car aria-hidden="true" className="size-5" />Take the 3D drive</a>
+            <a className="btn" href="drive/index.html"><Car aria-hidden="true" className="size-5" />Take the 3D drive</a>
           </div>
         </div>
       </header>

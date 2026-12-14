@@ -4,16 +4,18 @@ https://portfolio.aheriez.cafe
 
 There are two versions, linked to each other:
 
-- `/`: a 3D night drive built with three.js, from a café at sunset, past a billboard for each project, to sunrise on the coast
-- `/simple/`: a regular one-page portfolio with the same theme, built with React, [beUI](https://beui.dev) components, and three.js
+- `/drive/`: a 3D night drive built with three.js, from a café at sunset, past a billboard for each project, to sunrise on the coast
+- `/`: a regular one-page portfolio with the same theme, built with React, [beUI](https://beui.dev) components, and three.js
 
 The git tag `night-drive-v1` marks the drive as it was first finished.
 
 ## The drive
 
-There is no build step. The page uses JavaScript modules, so run a local server instead of opening the file directly:
+There is no build step. The page uses JavaScript modules, so run a local server from the repo root instead of opening the file directly, then go to http://localhost:8000/drive/:
 
     python -m http.server 8000
+
+Everything is in `drive/`:
 
 - `index.html`: all the words and links
 - `js/posters.js`: billboard artwork. To add a project, add an `<article data-stop="name">` in `index.html` and a drawing called `name` at the same position here
@@ -23,12 +25,12 @@ There is no build step. The page uses JavaScript modules, so run a local server 
 
 ## The simple version
 
-The source is in `simple-src/`, and the built page in `simple/` is committed so GitHub Pages can serve it. Don't edit `simple/` by hand.
+This is the homepage. The source is in `simple-src/`, and the built `index.html` and `assets/` in the repo root are committed so GitHub Pages can serve them. Don't edit those by hand.
 
     cd simple-src
     npm install
     npm run dev      # preview while editing
-    npm run build    # write the finished page to ../simple
+    npm run build    # write the finished page to the repo root
 
 - `src/content.ts`: projects, skills, and contact details.
 - `src/App.tsx`: the page

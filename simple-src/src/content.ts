@@ -4,7 +4,7 @@ export type Kind = (typeof kinds)[number];
 export type Project = { id: string; kind: Kind; name: string; text: string; href: string; action: string; stat?: [number, string] };
 
 export const projects: Project[] = [
-  { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], text: 'A cozy social hub for osu! players to meet, connect, and find new friends. Now retired.', href: 'https://circle.aheriez.cafe/', action: 'Visit circle' },
+  { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], text: 'A cozy social hub for osu! players to meet, connect, and find new friends. Now retired.', href: 'https://osu.aheriez.cafe/', action: 'Visit circle' },
   { id: 'island', kind: 'Websites', name: 'MCCI Island Exchange Tracker', text: 'Market flipping and tracking tool for MCCI players.', href: 'https://mikechen04.github.io/IEtracker/', action: 'Open the tracker' },
   { id: 'deranker', kind: 'Websites', name: 'deranker checker', text: "Calculate an osu! player's scorev2 playcount quickly and accurately.", href: 'https://deranker.aheriez.cafe', action: 'Check a player' },
   { id: 'anime', kind: 'Websites', name: 'SharedAnime', text: 'Find the anime your entire group has all watched together.', href: 'https://anime.aheriez.cafe/', action: 'Open SharedAnime' },
