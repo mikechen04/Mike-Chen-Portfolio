@@ -71,7 +71,7 @@
 </section>
 
 <!-- Odd projects have their billboard on the right, even ones on the left (class="right" moves the panel).
-     To add one, add an article here and a poster with the same name in js/posters.js -->
+     To add one, add an article here, its name to the boards list in js/world.js, and a screenshot in previews/ -->
 <div id="projects">
 <article data-stop="circle" data-name="circle e-friend finder">
   <div class="sign">
@@ -79,7 +79,6 @@
     <h3>circle e-friend finder</h3>
     <p class="stat">4,000 signups at launch</p>
     <p>A cozy social hub for osu! players to meet, connect, and find new friends.</p>
-    <img class="shot" src="circle-preview.png" width="1060" height="303" loading="lazy" alt="circle home page, headed find osu friends">
     <div class="row"><a class="btn" href="https://osu.aheriez.cafe/" target="_blank" rel="noopener">Visit circle</a></div>
   </div>
 </article>
@@ -172,6 +171,7 @@
 
 <nav id="trip" aria-label="Stops along the drive"></nav>
 <div id="slow" hidden>The 3D scene is running slowly on this device. <a href="../index.html">Open the simple version</a><button aria-label="Dismiss">&times;</button></div>
+<div id="hint"><p><span class="far">Use your scroll wheel or the buttons below to drive!</span><span class="near">Scroll down to drive!</span></p><svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 2v25M3 18l9 9 9-9"/></svg></div>
 <div id="toast" role="status"></div>
 <script type="module" src="js/main.js"></script>
 </body>

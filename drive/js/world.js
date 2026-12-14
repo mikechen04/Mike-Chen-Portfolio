@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Reflector } from '../vendor/Reflector.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
-import { posters, cafeSign, cafeWindow, canvasTexture } from './posters.js';
+import { cafeSign, cafeWindow, canvasTexture } from './cafe.js';
 
 const { sin, cos, abs, min, max, PI, floor } = Math;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -34,7 +34,8 @@ const POWER = [1.9, 1.5, .75, 2.2];
 const NIGHT = [.25, .75, 1, .1];
 
 /* ── Billboards ── */
-const boards = Object.keys(posters).map((name, i) => ({ name, d: 92 + i * 45, side: i % 2 ? -1 : 1 }));
+// In road order. Each shows previews/<name>.webp, a 2:1 screenshot of the project.
+const boards = ['circle', 'island', 'deranker', 'anime', 'compat', 'bba', 'mikebot', 'video'].map((name, i) => ({ name, d: 92 + i * 45, side: i % 2 ? -1 : 1 }));
 
 /* ── Where the car and camera are at each stop ──
    car: [d, off]   cam and look: [d, x, height]   t: time of night, 0 to 3
@@ -291,13 +292,16 @@ export function createWorld(canvas, { reduced }) {
   for (const [x, d] of [[-10, 52]]) { const g = group(x, 0, -d), m = lam('#3d3a58'); box(g, .14, 7, .14, m, 0, 3.5, 0); box(g, 1.6, .14, .3, m, .7, 7, 0); glow(g, '#ffd9a0', 4.5, 1.3, 6.85, 0); }
 
   /* ── Billboards ── */
-  const picks = [], faces = [];
+  const picks = [], faces = [], previews = [], loader = new THREE.TextureLoader();
   for (const b of boards) {
     const g = group(roadX(b.d) + b.side * 11.5, groundY(11.5, b.d), -b.d), steel = lam('#48456a'); g.rotation.y = -b.side * .34;
     for (const x of [-3.6, 3.6]) box(g, .3, 5.4, .3, steel, x, 2.6, -.4);
     box(g, 11.6, 6.1, .35, lam('#2b2745'), 0, 5.5, -.2); box(g, 11.4, .12, 1.1, steel, 0, 2.3, .5);
-    const m = new THREE.MeshBasicMaterial({ map: canvasTexture(1024, 512, posters[b.name]), fog: false });
-    const f = add(g, new THREE.PlaneGeometry(11, 5.5), m, 0, 5.5, .02); f.userData.stop = b.name; picks.push(f); faces.push(m);
+    const m = new THREE.MeshBasicMaterial({ color: '#40395f', fog: false });
+    previews.push(loader.loadAsync(new URL(`../previews/${b.name}.webp`, import.meta.url).href).then(t => {
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.map = t; m.needsUpdate = true; faces.push(m);
+    }).catch(() => {}));
+    const f = add(g, new THREE.PlaneGeometry(11, 5.5), m, 0, 5.5, .02); f.userData.stop = b.name; picks.push(f);
     for (const x of [-3.6, 0, 3.6]) { box(g, .5, .16, .3, steel, x, 2.5, 1); glow(g, '#fff0c8', 1.5, x, 2.65, 1.05, .9); }
     glow(g, '#ffe6bd', 19, 0, 5.4, -4.5, .4); flatten(g);
   }
@@ -445,6 +449,7 @@ export function createWorld(canvas, { reduced }) {
   const slower = k => { if (quality <= .45) return false; quality = max(.45, quality * k); resize(); return true; };
   // Visit every stop once before showing anything, so shaders and textures are ready and the first drive doesn't stutter
   async function warm() {
+    await Promise.all(previews);
     await renderer.compileAsync(scene, camera);
     for (const s of Object.keys(STOPS)) { render(s, s, 0, 0, 0); await new Promise(requestAnimationFrame); }
   }

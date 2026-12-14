@@ -69,7 +69,6 @@ main article{min-height:125vh}
 
 .sign .kind{font-weight:500;color:var(--ink-2);font-size:15px;margin:0 0 4px}
 .sign .stat{font:700 24px/1.15 var(--head);color:var(--red)}
-.shot{display:block;height:auto;margin-top:18px;border-radius:8px;border:1px solid var(--line)}
 
 .stars{flex-direction:column;justify-content:center;gap:16px;color:var(--cream);text-align:center}
 .stars>p{max-width:56ch}
@@ -99,6 +98,18 @@ main article{min-height:125vh}
 #trip i{position:absolute;top:5px;left:0;width:26px;height:14px;margin-left:-13px;border-radius:6px 8px 5px 5px;background:#ff8a66;border:2px solid var(--ink);pointer-events:none}
 @media(min-width:900px) and (min-height:620px){.ready #trip{display:block}}
 
+/* Shown at the café until the car sets off. Small screens have no trip line, so the words differ. */
+#hint{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:8;display:none;justify-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);pointer-events:none;transition:opacity .3s}
+.ready #hint{display:grid}
+.driving #hint{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#hint p{margin:0;background:var(--ink);color:var(--cream);font:600 20px/1.2 var(--head);padding:9px 16px;border-radius:10px;text-align:center}
+#hint svg{fill:none;stroke:var(--cream);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px var(--ink));animation:nudge 1.3s ease-in-out infinite alternate}
+@keyframes nudge{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+.far{display:none}
+@media(min-width:900px) and (min-height:620px){#hint{bottom:50px}.far{display:inline}.near{display:none}}
+@media(max-height:540px){.ready #hint{display:none}}
+#slow:not([hidden])~#hint{display:none}
+
 #toast{position:fixed;left:50%;bottom:56px;translate:-50% 12px;background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:10px;font-weight:500;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1;translate:-50% 0}
 
@@ -117,6 +128,7 @@ main article{min-height:125vh}
   #about,#menu{min-height:150svh}
   .sign{padding:26px 24px}
   .menu div{grid-template-columns:86px 1fr;gap:10px}
-  .shot{display:none}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Keep the words clear of the café on short phones */
+@media(max-width:760px) and (max-height:740px){.hero p:not(.role,.short){display:none}.hero .row{margin-top:16px}.hero .short{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}

@@ -18,7 +18,8 @@ There is no build step. The page uses JavaScript modules, so run a local server 
 Everything is in `drive/`:
 
 - `index.html`: all the words and links
-- `js/posters.js`: billboard artwork. To add a project, add an `<article data-stop="name">` in `index.html` and a drawing called `name` at the same position here
+- `previews/`: the project screenshots on the billboards (2:1, 1280 × 640). To add a project, add an `<article data-stop="name">` in `index.html`, `name` at the same position in the `boards` list in `js/world.js`, and `previews/name.webp`
+- `js/cafe.js`: the café sign and window
 - `js/world.js`: the 3D scene and the camera position for each stop
 - `js/game.js`: the constellation rhythm game
 - `vendor/`: three.js 0.170.0

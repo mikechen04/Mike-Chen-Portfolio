@@ -79,6 +79,7 @@ async function boot() {
     const i = Math.min(stops.length - 2, Math.floor(at));
     world.render(stops[i].dataset.stop, stops[i + 1].dataset.stop, hold(at - i), reduced ? 3 : now / 1000, dt);
     dot.style.transform = `translateX(${at / (stops.length - 1) * trip.clientWidth}px)`;
+    document.documentElement.classList.toggle('driving', at > .12);
     if (moved) { document.body.classList.toggle('pick', bare(moved) && !!world.pick(moved.clientX, moved.clientY)); moved = null; }
   };
   requestAnimationFrame(frame); document.documentElement.classList.add('ready');
