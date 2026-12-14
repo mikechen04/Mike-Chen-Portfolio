@@ -137,7 +137,7 @@ export function App() {
             <div className="mt-6 flex flex-wrap gap-2.5">
               <a className="btn" href="Mike_Chen_Resume.pdf" target="_blank" rel="noopener">Resume</a>
               <a className="btn" href="https://github.com/mikechen04" target="_blank" rel="noopener">GitHub</a>
-              <a className="btn" href="https://www.linkedin.com/in/mike-chen-163733254/" target="_blank" rel="noopener">LinkedIn</a>
+              <a className="btn" href="https://www.linkedin.com/in/mikechen04/" target="_blank" rel="noopener">LinkedIn</a>
             </div>
           </div>
           <SharedLayoutBg as="ul" inset={0} pillClassName="bg-white/10">
