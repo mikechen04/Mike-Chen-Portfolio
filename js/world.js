@@ -56,8 +56,7 @@ const NOISE = `
 
 export function createWorld(canvas, { reduced }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  let ratio = min(devicePixelRatio || 1, 1.75);
-  renderer.setPixelRatio(ratio);
+  let quality = 1; // lowered on slower machines
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, .1, 4000);
   scene.fog = new THREE.Fog('#fff', 45, 260);
@@ -85,17 +84,52 @@ export function createWorld(canvas, { reduced }) {
     s.position.set(x, y, z); s.scale.setScalar(size); s.userData.power = power; p.add(s); glows.push(s);
   };
 
-  /* ── Sky: painted clouds, ridges with town lights, stars, a shooting star ── */
+  // Join a group's plain-coloured parts into one mesh, so it costs one draw call instead of dozens
+  const joined = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  function flatten(root, ...skip) {
+    root.updateMatrixWorld(true);
+    const back = root.matrixWorld.clone().invert(), parts = [], gone = [];
+    const walk = o => {
+      if (skip.includes(o)) return;
+      if (o.isMesh && o.material.isMeshLambertMaterial && !o.material.map && !o.material.vertexColors) {
+        const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), n = g.attributes.position.count, c = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) o.material.color.toArray(c, i * 3);
+        g.deleteAttribute('uv'); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); parts.push(g.applyMatrix4(o.matrixWorld).applyMatrix4(back)); gone.push(o);
+      }
+      o.children.forEach(walk);
+    };
+    walk(root); gone.forEach(o => { o.removeFromParent(); o.geometry.dispose(); });
+    if (parts.length) add(root, mergeGeometries(parts), joined);
+  }
+
+  /* ── Sky: painted clouds, ridges with town lights, stars, a shooting star ──
+     The layered noise behind the clouds is slow, so it is drawn once into a texture and only looked up after that. */
+  const AZ = 1.95; // how far round the sky the texture reaches, in radians each way
+  const bakeNoise = (w, h, body) => {
+    const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
+    const mat = new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false, vertexShader: `varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+      fragmentShader: `varying vec2 u; ${NOISE}
+        float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }
+        float cloud(vec2 p){ vec2 w=vec2(fbm(p*1.1+2.),fbm(p*1.1+9.)); return fbm(p*vec2(1.,1.5)+w*1.5); }
+        void main(){ float az=(u.x*2.-1.)*${AZ.toFixed(2)}, e=u.y; ${body} }`,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false;
+    const s = new THREE.Scene(); s.add(quad); renderer.setRenderTarget(rt); renderer.render(s, camera); renderer.setRenderTarget(null); mat.dispose(); quad.geometry.dispose();
+    return { value: rt.texture };
+  };
+  const clouds = bakeNoise(2048, 640, `vec2 p=vec2(az*1.7,e*3.4); gl_FragColor=vec4(cloud(p),cloud(p+vec2(-.07,.16)),fbm(vec2(az*2.+e*3.,e*3.-az)),n(vec2(az*9.+e*16.,e*70.-az*22.)));`);
+  const ridges = bakeNoise(1024, 1, `gl_FragColor=vec4(fbm(vec2(az*3.,1.)),fbm(vec2(az*5.+4.,7.)),0.,1.);`);
   const sky = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: Object.fromEntries([...['top', 'mid', 'hor', 'lit', 'shade'].map(n => [n, { value: C('#000') }]), ...['night', 'dawn', 'coast', 'time', 'tall'].map(n => [n, { value: 0 }])]),
-    vertexShader: `varying vec3 vDir; void main(){ vDir=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: Object.fromEntries([['clouds', clouds], ['ridges', ridges], ...['top', 'mid', 'hor', 'lit', 'shade'].map(n => [n, { value: C('#000') }]), ...['night', 'dawn', 'coast', 'time', 'tall'].map(n => [n, { value: 0 }])]),
+    vertexShader: `varying vec3 vDir; void main(){ vDir=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; gl_Position.z*=.999999; }`,
     fragmentShader: `
-      varying vec3 vDir; uniform vec3 top,mid,hor,lit,shade; uniform float night,dawn,coast,time,tall; ${NOISE}
-      float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }
-      float cloud(vec2 p){ vec2 w=vec2(fbm(p*1.1+2.),fbm(p*1.1+9.)); return fbm(p*vec2(1.,1.5)+w*1.5); }
+      varying vec3 vDir; uniform vec3 top,mid,hor,lit,shade; uniform float night,dawn,coast,time,tall; uniform sampler2D clouds,ridges; ${NOISE}
       void main(){
         vec3 d=normalize(vDir); float e=d.y, az=atan(d.x,-d.z);
+        vec4 bake=texture2D(clouds,vec2((az+.15*sin(time*.015))/${AZ.toFixed(2)}*.5+.5,e)); // the sway is the clouds drifting
+        vec4 hills=texture2D(ridges,vec2(az/${AZ.toFixed(2)}*.5+.5,.5));
         vec3 c=mix(hor,mid,smoothstep(.0,.24,e)); c=mix(c,top,smoothstep(.16,.62,e));
         // sunrise
         float sun=max(dot(d,normalize(vec3(.02,.075,-1.))),0.);
@@ -104,20 +138,19 @@ export function createWorld(canvas, { reduced }) {
         float ns=smoothstep(.6,1.,night);
         vec2 sp=vec2(az*60.,e*70.), id=floor(sp); float r=h(id); vec2 o=vec2(h(id+7.),h(id+3.))*.6+.2;
         float st=step(.86,r)*smoothstep(.05+(r-.86)*.7,.0,length(fract(sp)-o))*(.6+.4*sin(time*2.+r*90.));
-        float milky=smoothstep(.45,.75,fbm(vec2(az*2.+e*3.,e*3.-az)))*.10;
+        float milky=smoothstep(.45,.75,bake.b)*.10;
         c+=ns*smoothstep(.03,.25,e)*(st*(r-.8)*6.+milky*vec3(.6,.6,1.));
         float ph=fract(time/7.), k=floor(time/7.); vec2 u=normalize(vec2(.55,-.2));
         vec2 q=vec2(az,e)-vec2(h(vec2(k,1.))*.9-.6,.42+h(vec2(k,2.))*.2)-u*ph*3.5; float al=dot(q,u);
         c+=ns*step(ph,.12)*smoothstep(.0025,.0,abs(dot(q,vec2(-u.y,u.x))))*smoothstep(-.2,.0,al)*step(al,0.)*1.4;
         // clouds, in flat brush tones
-        vec2 p=vec2(az*1.7+time*.004,e*3.4);
         vec2 heap=vec2(az-.5,e-.25)/vec2(.4,.14);
         float cover=mix(.45,.61,night)+abs(e-.2)*.8+.14*smoothstep(.12,-.2,az)*(1.-night)-.36*(1.-night)*(1.-dawn)*exp(-dot(heap,heap))+tall*.5*smoothstep(.17,.28,e); // portrait: keep clouds below the text
-        float v=cloud(p), v2=cloud(p+vec2(-.07,.16)), m=smoothstep(cover,cover+.035,v);
-        float l=clamp((v-v2)*4.2+.22+e*1.5,0.,1.)+(n(vec2(az*9.+e*16.,e*70.-az*22.))-.5)*.24; l=floor(l*5.+.5)/5.;
+        float v=bake.r, v2=bake.g, m=smoothstep(cover,cover+.035,v);
+        float l=clamp((v-v2)*4.2+.22+e*1.5,0.,1.)+(bake.a-.5)*.24; l=floor(l*5.+.5)/5.;
         c=mix(c,mix(shade,lit,clamp(l,0.,1.)),m*smoothstep(.0,.09,e)*.95);
         // ridges
-        float land=1.-coast, far=(.055+.05*fbm(vec2(az*3.,1.)))*land, near=(.02+.07*fbm(vec2(az*5.+4.,7.)))*land;
+        float land=1.-coast, far=(.055+.05*hills.r)*land, near=(.02+.07*hills.g)*land;
         if(e<far){ c=mix(shade*.62,hor,.28); vec2 tp=vec2(az*170.,e*300.), ti=floor(tp);
           c+=step(.93,h(ti))*smoothstep(.45,.1,length(fract(tp)-.5))*vec3(1.,.75,.42)*(.35+night*.8)*smoothstep(.55,.1,abs(az+.12)); }
         if(e<near) c=mix(shade*.36,top,.3);
@@ -125,7 +158,7 @@ export function createWorld(canvas, { reduced }) {
         #include <colorspace_fragment>
       }`,
   });
-  const dome = add(scene, new THREE.SphereGeometry(1500, 32, 20), sky); dome.renderOrder = -10; dome.frustumCulled = false;
+  const dome = add(scene, new THREE.SphereGeometry(1500, 32, 20), sky); dome.renderOrder = 10; dome.frustumCulled = false;
 
   /* ── Ground and road ── */
   // Soft horizontal brush strokes, multiplied over the ground colours
@@ -162,7 +195,7 @@ export function createWorld(canvas, { reduced }) {
 
   /* ── Puddle that mirrors the café ── */
   const puddle = new Reflector(new THREE.PlaneGeometry(44, 30), {
-    textureWidth: 1024, textureHeight: 640, clipBias: .003, multisample: 0,
+    textureWidth: 768, textureHeight: 480, clipBias: .003, multisample: 0,
     shader: {
       name: 'Puddle',
       uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, time: { value: 0 } },
@@ -178,8 +211,12 @@ export function createWorld(canvas, { reduced }) {
     },
   });
   Object.assign(puddle.material, { transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); puddle.rotation.x = -PI / 2; puddle.position.set(9, .07, -3); scene.add(puddle);
+  // The mirror means drawing the scene twice, so while the camera rests it refreshes every third frame
+  const mirror = puddle.onBeforeRender, lastView = new THREE.Matrix4(); let frameNo = 0;
+  puddle.onBeforeRender = (...a) => { if (frameNo++ % 3 && lastView.equals(camera.matrixWorld)) return; lastView.copy(camera.matrixWorld); mirror(...a); };
 
   /* ── Pines ── */
+  const forest = [];
   {
     const cones = [[2.1, 3.4, 2.3], [1.75, 3, 4], [1.3, 2.7, 5.6], [.8, 2.3, 7.1]].map(([r, h, y], i) => new THREE.ConeGeometry(r, h, 7).toNonIndexed().rotateY(i * .5).translate(0, y, 0));
     const geo = mergeGeometries([...cones, new THREE.CylinderGeometry(.18, .26, 1.4, 5).toNonIndexed().translate(0, .6, 0)]), spots = [];
@@ -189,23 +226,27 @@ export function createWorld(canvas, { reduced }) {
       spots.push([d, off]);
     }
     for (let i = 0; i < 46; i++) spots.push([46 + rnd() * 16, 9 + rnd() * 40], [40 + rnd() * 24, -14 - rnd() * 34]); // behind the café
-    const pines = new THREE.InstancedMesh(geo, lam('#fff'), spots.length), o = new THREE.Object3D(), c = C('#fff');
-    spots.forEach(([d, off], i) => {
+    // One batch per stretch of road, so stretches behind the camera or lost in the haze are skipped
+    const mat = lam('#fff'), o = new THREE.Object3D(), c = C('#fff'), runs = new Map();
+    for (const s of spots) { const k = floor(s[0] / 60); if (!runs.has(k)) runs.set(k, []); runs.get(k).push(s); }
+    for (const [k, run] of runs) { const pines = new THREE.InstancedMesh(geo, mat, run.length); pines.userData.d = k * 60 + 30; forest.push(pines); scene.add(pines);
+    run.forEach(([d, off], i) => {
       const s = .65 + rnd() * .95;
       o.position.set(roadX(d) + off, groundY(off, d) - .3, -d); o.rotation.y = rnd() * 6; o.scale.set(s, s * (.9 + rnd() * .4), s); o.updateMatrix();
       pines.setMatrixAt(i, o.matrix); pines.setColorAt(i, c.set(['#2c3a52', '#34405c', '#2b3148', '#3c4a5c'][i % 4]));
     });
-    pines.frustumCulled = false; scene.add(pines);
+    pines.computeBoundingSphere(); }
   }
 
   /* ── Power line ── */
   {
-    const wood = lam('#3a3048'), pts = [], poles = [];
+    const wood = lam('#3a3048'), pts = [], poles = [], line = group(0, 0, 0);
     for (let d = 34; d < 490; d += 32) {
-      const g = group(roadX(d) - 19, groundY(-19, d), -d);
+      const g = new THREE.Group(); g.position.set(roadX(d) - 19, groundY(-19, d), -d); line.add(g);
       add(g, new THREE.CylinderGeometry(.13, .18, 10, 6), wood, 0, 5, 0); box(g, 2.6, .16, .16, wood, 0, 9.2, 0);
       poles.push([g.position.x, g.position.y + 9.35, -d]);
     }
+    flatten(line);
     for (let i = 1; i < poles.length; i++) for (const s of [-1.1, 1.1]) for (let k = 0; k < 10; k++) for (const q of [k / 10, (k + 1) / 10]) {
       const a = poles[i - 1], b = poles[i]; pts.push(lerp(a[0], b[0], q) + s, lerp(a[1], b[1], q) - 5 * q * (1 - q), lerp(a[2], b[2], q));
     }
@@ -244,7 +285,7 @@ export function createWorld(canvas, { reduced }) {
     add(cat, new THREE.SphereGeometry(.36, 8, 7), fur, 0, .4, 0).scale.set(.85, 1.2, .8); add(cat, new THREE.SphereGeometry(.25, 8, 7), fur, 0, 1, .06);
     for (const s of [-1, 1]) { add(cat, new THREE.ConeGeometry(.09, .2, 4), fur, s * .14, 1.25, .06); add(cat, new THREE.SphereGeometry(.035, 5, 4), new THREE.MeshBasicMaterial({ color: '#ffe27a' }), s * .09, 1.03, .29); }
     tail.position.set(.25, .12, 0); cat.add(tail); add(tail, new THREE.CapsuleGeometry(.06, .7, 3, 6), fur, .38, -.02, .05).rotation.z = PI / 2;
-    const lamp = new THREE.PointLight('#ff9d52', 90, 26, 1.8); lamp.position.set(-3, 3, 8); cafe.add(lamp);
+    const lamp = new THREE.PointLight('#ff9d52', 90, 26, 1.8); lamp.position.set(-3, 3, 8); scene.add(lamp); cafe.updateMatrixWorld(); lamp.applyMatrix4(cafe.matrixWorld); flatten(cafe, tail);
   }
   // lamps in the lot
   for (const [x, d] of [[-10, 52]]) { const g = group(x, 0, -d), m = lam('#3d3a58'); box(g, .14, 7, .14, m, 0, 3.5, 0); box(g, 1.6, .14, .3, m, .7, 7, 0); glow(g, '#ffd9a0', 4.5, 1.3, 6.85, 0); }
@@ -258,7 +299,7 @@ export function createWorld(canvas, { reduced }) {
     const m = new THREE.MeshBasicMaterial({ map: canvasTexture(1024, 512, posters[b.name]), fog: false });
     const f = add(g, new THREE.PlaneGeometry(11, 5.5), m, 0, 5.5, .02); f.userData.stop = b.name; picks.push(f); faces.push(m);
     for (const x of [-3.6, 0, 3.6]) { box(g, .5, .16, .3, steel, x, 2.5, 1); glow(g, '#fff0c8', 1.5, x, 2.65, 1.05, .9); }
-    glow(g, '#ffe6bd', 19, 0, 5.4, -4.5, .4);
+    glow(g, '#ffe6bd', 19, 0, 5.4, -4.5, .4); flatten(g);
   }
 
   /* ── Car, with a surfboard for Santa Cruz ── */
@@ -289,7 +330,7 @@ export function createWorld(canvas, { reduced }) {
     });
     beam = add(car, new THREE.PlaneGeometry(8, 24), new THREE.MeshBasicMaterial({ map: tex, color: '#ffe2a0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }), 0, .2, -13.8);
     beam.rotation.x = -PI / 2;
-    const hitbox = box(car, 2.2, 2.2, 4.4, new THREE.MeshBasicMaterial({ visible: false }), 0, 1, 0); hitbox.userData.car = true; picks.push(hitbox);
+    const hitbox = box(car, 2.2, 2.2, 4.4, new THREE.MeshBasicMaterial({ visible: false }), 0, 1, 0); hitbox.userData.car = true; picks.push(hitbox); flatten(shell); wheels.forEach(w => flatten(w));
   }
 
   /* ── Coast: water, pier, Ferris wheel ── */
@@ -308,10 +349,10 @@ export function createWorld(canvas, { reduced }) {
         #include <colorspace_fragment>
       }`,
   });
-  add(scene, new THREE.PlaneGeometry(5000, 2400), sea, 0, -3, -1730).rotation.x = -PI / 2;
-  const wheel = new THREE.Group(), gondolas = [];
+  const water = add(scene, new THREE.PlaneGeometry(5000, 2400), sea, 0, -3, -1730); water.rotation.x = -PI / 2;
+  const wheel = new THREE.Group(), gondolas = [], park = group(33, 0, -582);
   {
-    const park = group(33, 0, -582), steel = lam('#fff0e2'), wood = lam('#75504f');
+    const steel = lam('#fff0e2'), wood = lam('#75504f');
     box(park, 46, .5, 11, wood, 8, 0, 0); for (let i = 0; i < 12; i++) for (const z of [-4.6, 4.6]) box(park, .4, 7, .4, wood, -14 + i * 4, -3.4, z);
     wheel.position.y = 14.5; park.add(wheel);
     for (const z of [-1, 1]) { add(wheel, new THREE.TorusGeometry(12, .14, 5, 40), steel, 0, 0, z); add(wheel, new THREE.TorusGeometry(8, .08, 4, 36), steel, 0, 0, z); }
@@ -324,6 +365,7 @@ export function createWorld(canvas, { reduced }) {
     for (const s of [-1, 1]) for (const z of [-2, 2]) box(park, .4, 16, .4, steel, s * 3.2, 7.2, z).rotation.z = s * .42;
     // stalls along the pier
     ['#e888a8', '#ffcf56', '#2f8f97'].forEach((c, i) => { box(park, 4, 2.6, 3.4, steel, 17 + i * 5, 1.5, 0); add(park, new THREE.ConeGeometry(3.3, 2, 4), lam(c), 17 + i * 5, 3.8, 0).rotation.y = PI / 4; });
+    gondolas.forEach(g => flatten(g)); flatten(wheel, ...gondolas); flatten(park, wheel);
   }
 
   /* ── Birds ── */
@@ -340,6 +382,8 @@ export function createWorld(canvas, { reduced }) {
 
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    // At most 1.5x sharpness and about 2.4 million pixels, however big the screen
+    renderer.setPixelRatio(min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (w * h))) * quality);
     renderer.setSize(w, h, false); camera.aspect = w / h; tall = 1 - S(.75, 1.25, camera.aspect); camera.fov = lerp(45, 62, tall); camera.updateProjectionMatrix();
   }
   // a, b: stop names. k: 0 to 1 between them
@@ -365,9 +409,14 @@ export function createWorld(canvas, { reduced }) {
     u.night.value = night; u.tall.value = tall; u.dawn.value = S(2.2, 3, T); u.coast.value = S(440, 515, d); u.time.value = puddle.material.uniforms.time.value = now;
     tint(scene.fog.color, SKY.fog); tint(key.color, SKY.key); tint(hemi.color, SKY.hemi); tint(hemi.groundColor, SKY.low); key.intensity = num(POWER); hemi.intensity = lerp(2.6, 2.1, night);
     key.target.position.copy(car.position); key.position.copy(car.position).add(from);
-    for (const s of glows) s.material.opacity = min(1, s.userData.power * lerp(.45, 1, night));
+    for (const s of glows) {
+      const near = s.userData.z === null ? 1 : 1 - S(150, 210, abs(s.userData.z + cd)); s.visible = near > 0; // lamps fade out with distance
+      if (near) s.material.opacity = min(1, s.userData.power * lerp(.45, 1, night)) * near;
+    }
     for (const f of faces) f.color.setScalar(lerp(.9, .97, night));
-    beam.material.opacity = night * night; dome.position.copy(camera.position); puddle.visible = cd < 45;
+    beam.material.opacity = night * night; dome.position.copy(camera.position); puddle.visible = cafe.visible = cd < 60;
+    for (const p of forest) p.visible = p.userData.d > cd - 45 && p.userData.d < cd + 330;
+    park.visible = water.visible = cd > 250;
     // idle life
     wheel.rotation.z = -now * .12; for (const g of gondolas) g.rotation.z = now * .12; tail.rotation.y = sin(now * 1.3) * .5;
     const coast = d > 440;
@@ -392,7 +441,14 @@ export function createWorld(canvas, { reduced }) {
       }
     } catch { /* silent car */ }
   }
-  const slower = () => { if (ratio > .8) { ratio = max(.75, ratio * .8); renderer.setPixelRatio(ratio); resize(); } };
+  // Returns false once there is nothing left to lower
+  const slower = k => { if (quality <= .45) return false; quality = max(.45, quality * k); resize(); return true; };
+  // Visit every stop once before showing anything, so shaders and textures are ready and the first drive doesn't stutter
+  async function warm() {
+    await renderer.compileAsync(scene, camera);
+    for (const s of Object.keys(STOPS)) { render(s, s, 0, 0, 0); await new Promise(requestAnimationFrame); }
+  }
+  scene.updateMatrixWorld(true); for (const s of glows) s.userData.z = car.getObjectById(s.id) ? null : s.getWorldPosition(look).z;
   resize();
-  return { render, resize, pick, honk, mouse, slower };
+  return { render, resize, pick, honk, mouse, slower, warm };
 }

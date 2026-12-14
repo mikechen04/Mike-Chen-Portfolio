@@ -119,7 +119,7 @@ export const cafeSign = (g, w, h) => {
   g.strokeStyle = '#25213f'; g.lineWidth = 7; g.lineCap = 'round';
   for (const x of [96, 122, 148]) { g.beginPath(); g.moveTo(x, 74); g.bezierCurveTo(x - 12, 62, x + 12, 52, x, 40); g.stroke(); }
   g.fillStyle = '#25213f'; g.textAlign = 'left'; g.textBaseline = 'middle'; font(g, 164);
-  g.fillText('AHERIEZ CAFE', 232, h / 2 + 10, w - 270);
+  g.fillText("Mike's Cafe", 232, h / 2 + 10, w - 270);
 };
 
 export const cafeWindow = (g, w, h) => {

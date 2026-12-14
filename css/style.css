@@ -102,6 +102,10 @@ main article{min-height:125vh}
 #toast{position:fixed;left:50%;bottom:56px;translate:-50% 12px;background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:10px;font-weight:500;opacity:0;transition:.2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1;translate:-50% 0}
 
+#slow:not([hidden]){position:fixed;left:50%;bottom:54px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);z-index:15;background:var(--ink);color:var(--cream);padding:6px 6px 6px 18px;border-radius:10px}
+#slow a{color:inherit;font-weight:500}
+#slow button{width:44px;height:44px;border:0;background:none;color:inherit;font-size:24px;vertical-align:middle;cursor:pointer}
+
 @media(max-width:760px){
   header{padding-inline:16px;gap:0}
   header a{padding-inline:9px}

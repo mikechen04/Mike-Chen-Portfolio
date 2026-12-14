@@ -36,7 +36,7 @@ function height(peaks: Peak[], x: number, z: number) {
 
 export function createScene(canvas: HTMLCanvasElement, paper: string, reduced: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  let ratio = min(devicePixelRatio || 1, 1.75);
+  let ratio = min(devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(ratio);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .5, 3000);
   scene.fog = new THREE.Fog('#d98a86', 120, 1500);
@@ -46,31 +46,41 @@ export function createScene(canvas: HTMLCanvasElement, paper: string, reduced: b
   const lam = (color: string) => new THREE.MeshLambertMaterial({ color, flatShading: true });
   const add = (p: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
 
-  /* ── Sky ── */
+  /* ── Sky: the layered cloud noise is slow, so it is drawn once into a texture ── */
+  const baked = new THREE.WebGLRenderTarget(2048, 640, { type: THREE.HalfFloatType, depthBuffer: false });
+  {
+    const mat = new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false, vertexShader: `varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+      fragmentShader: `varying vec2 u; ${NOISE}
+        float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }
+        void main(){ float az=(u.x*2.-1.)*1.5, e=u.y*.8; vec2 p=vec2(az*2.1,e*4.2), w=vec2(fbm(p*1.1+2.),fbm(p*1.1+9.));
+          gl_FragColor=vec4(fbm(p*vec2(1.,1.5)+w*1.5),n(vec2(az*7.+e*12.,e*34.-az*12.)),0.,1.); }`,
+    });
+    const s = new THREE.Scene(), q = add(s, new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
+    renderer.setRenderTarget(baked); renderer.render(s, camera); renderer.setRenderTarget(null); mat.dispose();
+  }
   const sky = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: { time: { value: 0 }, tall: { value: 0 } },
-    vertexShader: `varying vec3 d0; void main(){ d0=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec3 d0; uniform float time,tall; ${NOISE}
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { time: { value: 0 }, tall: { value: 0 }, clouds: { value: baked.texture } },
+    vertexShader: `varying vec3 d0; void main(){ d0=position; gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; gl_Position.z*=.999999; }`,
+    fragmentShader: `varying vec3 d0; uniform float time,tall; uniform sampler2D clouds;
       vec3 rgb(float r,float g,float b){ return pow(vec3(r,g,b)/255.,vec3(2.2)); }
-      float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }
-      float cloud(vec2 p){ vec2 w=vec2(fbm(p*1.1+2.),fbm(p*1.1+9.)); return fbm(p*vec2(1.,1.5)+w*1.5); }
       void main(){
         vec3 d=normalize(d0); float e=d.y, az=atan(d.x,-d.z);
         vec3 top=rgb(58.,74.,124.), mid=rgb(140.,116.,164.), hor=rgb(250.,158.,118.), lit=rgb(255.,210.,96.), shade=rgb(204.,104.,124.);
         vec3 c=mix(hor,mid,smoothstep(.0,.2,e)); c=mix(c,top,smoothstep(.13,.42,e));
         float sun=max(dot(d,normalize(vec3(.0,.125,-1.))),0.);
         c+=vec3(1.,.5,.2)*(.4*pow(sun,90.)+.14*pow(sun,10.)); c=mix(c,vec3(1.,.9,.62),smoothstep(.99905,.9993,sun));
-        vec2 p=vec2(az*2.1+time*.004,e*4.2), heap=vec2(az-.44,e-.25)/vec2(.3,.085);
+        vec2 bake=texture2D(clouds,vec2((az+.1*sin(time*.018))/3.+.5,e/.8)).rg, heap=vec2(az-.44,e-.25)/vec2(.3,.085);
         float cover=.5+abs(e-.2)*.5+.16*smoothstep(.14,-.12,az)-.3*exp(-dot(heap,heap))+tall*.5*smoothstep(.17,.24,e);
-        float v=cloud(p), m=smoothstep(cover,cover+.035,v);
-        float l=1.02-(v-cover)*2.3-smoothstep(.34,.14,e)*.3+(n(vec2(az*7.+e*12.,e*34.-az*12.))-.5)*.12; l=floor(l*5.+.5)/5.;
+        float v=bake.r, m=smoothstep(cover,cover+.035,v);
+        float l=1.02-(v-cover)*2.3-smoothstep(.34,.14,e)*.3+(bake.g-.5)*.12; l=floor(l*5.+.5)/5.;
         c=mix(c,mix(shade,lit,clamp(l,0.,1.)),m*smoothstep(.03,.1,e)*.95);
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
   });
-  const dome = add(scene, new THREE.SphereGeometry(1500, 32, 20), sky); dome.renderOrder = -10; dome.frustumCulled = false;
+  const dome = add(scene, new THREE.SphereGeometry(1500, 32, 20), sky); dome.renderOrder = 10; dome.frustumCulled = false;
 
   /* ── Mountains, catching the last light ── */
   const range = (peaks: Peak[], z: number, width: number, depth: number, step: number, low: string, high: string, snow: string, line: number) => {
@@ -128,7 +138,7 @@ export function createScene(canvas: HTMLCanvasElement, paper: string, reduced: b
     for (const x of [-5.4, -2.7, 0]) box(2.2, 1.8, .1, warm, x, 1.9, 3.05); box(1.3, 2.4, .1, warm, 3.2, 1.3, 3.05); box(1.8, 1.3, .1, warm, 5.6, 2, 3.05);
     for (let i = 0; i < 10; i++) box(.85, .1, 1.4, lam(i % 2 ? '#fff0e2' : '#d4492f'), -6.5 + i * .85, 3.1, 3.7).rotation.x = .35;
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const q = c.getContext('2d')!;
-    q.fillStyle = '#fff1df'; q.fillRect(0, 0, 512, 128); q.fillStyle = '#25213f'; q.font = '700 92px "Barlow Condensed","Arial Narrow",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('AHERIEZ CAFE', 256, 68, 480);
+    q.fillStyle = '#fff1df'; q.fillRect(0, 0, 512, 128); q.fillStyle = '#25213f'; q.font = '700 92px "Barlow Condensed","Arial Narrow",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText("Mike's Cafe", 256, 68, 480);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const ink = lam('#25213f'); add(g, new THREE.BoxGeometry(9.2, 2.3, .3), [ink, ink, ink, ink, new THREE.MeshBasicMaterial({ map: t, fog: false }), ink], -1.5, 5.2, 1);
     for (const x of [-5, 2]) box(.15, 1, .15, ink, x, 4, 1);
@@ -136,7 +146,7 @@ export function createScene(canvas: HTMLCanvasElement, paper: string, reduced: b
 
   /* ── Lake: mirrors everything, then fades into the page ── */
   const lake = new Reflector(new THREE.PlaneGeometry(900, 190), {
-    textureWidth: 1280, textureHeight: 720, clipBias: .003, multisample: 0,
+    textureWidth: 960, textureHeight: 540, clipBias: .003, multisample: 0,
     shader: {
       name: 'Lake', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, time: { value: 0 }, paper: { value: new THREE.Color(paper) }, tallPx: { value: 1 } },
       vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 w; void main(){ vUv=textureMatrix*vec4(position,1.); w=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -181,6 +191,7 @@ export function createScene(canvas: HTMLCanvasElement, paper: string, reduced: b
   /* ── Run only while the header is on screen ── */
   let raf = 0, last = 0, slow = 0, visible = true;
   const loop = (now: number) => {
+    if (now - last < 12) { raf = requestAnimationFrame(loop); return; }
     render(now / 1000);
     const dt = now - last; last = now; slow = dt > 24 && dt < 200 ? slow + 1 : max(0, slow - 1);
     if (slow > 45 && ratio > .8) { ratio *= .8; renderer.setPixelRatio(ratio); resize(); slow = 0; }

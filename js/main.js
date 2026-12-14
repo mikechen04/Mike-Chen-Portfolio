@@ -30,6 +30,8 @@ function progress() {
 // Linger at each stop, drive in between
 const hold = k => { k = Math.min(1, Math.max(0, (k - .14) / .72)); return k * k * (3 - 2 * k); };
 
+const bare = e => !e.target.closest('a,button,label,.sign,.play');
+
 async function boot() {
   let world;
   try {
@@ -52,27 +54,41 @@ async function boot() {
   const pageSize = new ResizeObserver(refit); pageSize.observe(document.body);
   addEventListener('resize', refit); measure();
 
-  let at = progress(), last = performance.now(), slow = 0, frames = 0;
+  await world.warm();
+
+  let at = progress(), last = performance.now(), drawn = 0, busy = 0, moved = null, sum = 0, count = 0, skip = 20, told = false;
   const frame = now => {
-    const raw = Math.max(0, now - last), dt = Math.min(.05, raw / 1000); last = now;
+    requestAnimationFrame(frame);
+    const raw = now - last; last = now;
+    // Every 40 frames, lower the resolution if this machine can't keep up
+    if (raw > 0 && raw < 1000 && !(skip && skip--)) {
+      sum += raw;
+      if (++count === 40 || sum > 2500) {
+        const mean = sum / count; sum = count = 0;
+        if (mean > 21 && !world.slower(mean > 45 ? .6 : .8) && mean > 45 && !told) { told = true; $('#slow').hidden = false; }
+        skip = 5;
+      }
+    }
     const want = progress();
+    if (Math.abs(want - at) > .0005 || moved) busy = now;
+    // Full speed while driving (up to about 150 fps), 30 fps while parked
+    const gap = now - drawn; if (gap < (now - busy < 900 ? 6.4 : 30)) return;
+    drawn = now; const dt = Math.min(.05, gap / 1000);
     // Reduced motion: cut between stops instead of travelling
-    at = reduced ? Math.round(want) : at + (want - at) * (1 - Math.exp(-dt * 5));
+    at = reduced ? Math.round(want) : at + (want - at) * (1 - Math.exp(-dt * 8));
     const i = Math.min(stops.length - 2, Math.floor(at));
     world.render(stops[i].dataset.stop, stops[i + 1].dataset.stop, hold(at - i), reduced ? 3 : now / 1000, dt);
-    dot.style.left = at / (stops.length - 1) * 100 + '%';
-    // Drop resolution if this machine can't keep up
-    if (raw < 200 && ++frames > 20) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { world.slower(); slow = 0; } }
-    requestAnimationFrame(frame);
+    dot.style.transform = `translateX(${at / (stops.length - 1) * trip.clientWidth}px)`;
+    if (moved) { document.body.classList.toggle('pick', bare(moved) && !!world.pick(moved.clientX, moved.clientY)); moved = null; }
   };
-  requestAnimationFrame(t => { frame(t); document.documentElement.classList.add('ready'); });
+  requestAnimationFrame(frame); document.documentElement.classList.add('ready');
+  $('#slow button').addEventListener('click', () => { $('#slow').hidden = true; });
 
   /* ── Pointer: lean the camera, open billboards, honk ── */
-  const bare = e => !e.target.closest('a,button,label,.sign,.play');
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!reduced) { world.mouse.x = e.clientX / innerWidth * 2 - 1; world.mouse.y = e.clientY / innerHeight * 2 - 1; }
-    document.body.classList.toggle('pick', bare(e) && !!world.pick(e.clientX, e.clientY));
+    moved = e;
   });
   addEventListener('click', e => {
     if (!bare(e) || String(getSelection())) return;
