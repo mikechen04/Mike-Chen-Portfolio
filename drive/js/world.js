@@ -34,8 +34,8 @@ const POWER = [1.9, 1.5, .75, 2.2];
 const NIGHT = [.25, .75, 1, .1];
 
 /* ── Billboards ── */
-// In road order. Each shows previews/<name>.webp, a 2:1 screenshot of the project.
-const boards = ['circle', 'island', 'deranker', 'anime', 'compat', 'bba', 'mikebot', 'video'].map((name, i) => ({ name, d: 92 + i * 45, side: i % 2 ? -1 : 1 }));
+// In road order. Each shows previews/<name>.webp, a 2:1 screenshot of the project. They spread evenly over 315 m.
+const boards = ['circle', 'island', 'deranker', 'anime', 'compat', 'bba', 'gacha', 'mikebot', 'video'].map((name, i, all) => ({ name, d: 92 + i * 315 / (all.length - 1), side: i % 2 ? -1 : 1 }));
 
 /* ── Where the car and camera are at each stop ──
    car: [d, off]   cam and look: [d, x, height]   t: time of night, 0 to 3

@@ -123,6 +123,8 @@ main article{min-height:125vh}
   .quick{display:none}
   .hero{align-items:flex-start}
   .hero>div{margin-top:0}
+  .hero .row{gap:8px}
+  .hero .btn{padding-inline:13px}
   main section:not(.hero,.stars),main article{align-items:flex-end;padding-bottom:28px}
   main article{min-height:112svh;padding-bottom:calc(6svh + 24px)}
   #about,#menu{min-height:150svh}

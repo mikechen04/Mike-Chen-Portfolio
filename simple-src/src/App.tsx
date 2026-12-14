@@ -27,10 +27,10 @@ function Lake() {
   return <canvas ref={ref} aria-hidden="true" className={`absolute inset-0 size-full transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`} />;
 }
 
-function Card({ p, wide }: { p: Project; wide: boolean }) {
+function Card({ p, wide = '' }: { p: Project; wide?: string }) {
   const reduce = useReducedMotion();
   return (
-    <motion.li layout={!reduce} transition={SPRING_LAYOUT} initial={reduce ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: .12 } }} className={wide ? 'sm:col-span-2' : ''}>
+    <motion.li layout={!reduce} transition={SPRING_LAYOUT} initial={reduce ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: .12 } }} className={wide}>
       <TiltCard max={wide ? 3 : 6} glare={false} className="h-full">
         <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl bg-card p-6">
           <h3 className="font-head text-[28px] leading-[1.1] font-bold">{p.name}</h3>
@@ -46,6 +46,8 @@ function Card({ p, wide }: { p: Project; wide: boolean }) {
 function Work() {
   const [kind, setKind] = useState<Kind>('All');
   const shown = projects.filter(p => kind === 'All' || p.kind === kind);
+  // Stretch the circle card when that leaves no gap in the last row, at two and three columns
+  const fill = `${shown.length % 2 ? 'sm:col-span-2' : ''} ${shown.length % 3 === 2 ? 'lg:col-span-2' : 'lg:col-span-1'}`;
   return (
     <section id="work" className="wrap pt-6 pb-20">
       <Tabs value={kind} onValueChange={setKind}>
@@ -58,7 +60,7 @@ function Work() {
         <TabsContent value={kind} className="mt-7">
           <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
-              {shown.map(p => <Card key={p.id} p={p} wide={p.id === 'circle'} />)}
+              {shown.map(p => <Card key={p.id} p={p} wide={p.id === 'circle' ? fill : undefined} />)}
             </AnimatePresence>
           </ul>
         </TabsContent>
@@ -86,10 +88,11 @@ export function App() {
         </nav>
         <div className="wrap w-full pt-[clamp(12px,3.5vh,44px)]">
           <h1>Hi, I'm Mike Chen</h1>
-          <p className="mt-2 font-head text-2xl leading-tight font-semibold">CS new grad from UC Santa Cruz, software engineer</p>
-          <p className="mt-3 max-w-[44ch] text-lg leading-normal">I build web apps, APIs, and tools people actually use, from social platforms to billing backends.</p>
+          <p className="mt-2 font-head text-2xl leading-tight font-semibold">Software engineer, UC Santa Cruz grad</p>
+          <p className="mt-3 max-w-[44ch] text-lg leading-normal">I build web apps, APIs, and Discord bots. One of them got 4,000 signups in its first day.</p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <a className="btn solid" href="#work">See my work</a>
+            <a className="btn" href="Mike_Chen_Resume.pdf" target="_blank" rel="noopener">Resume</a>
             <a className="btn" href="drive/index.html"><Car aria-hidden="true" className="size-5" />Take the 3D drive</a>
           </div>
         </div>
@@ -103,9 +106,9 @@ export function App() {
             <div>
               <h2>About</h2>
               <div className="mt-5 max-w-[58ch] space-y-4 text-lg">
-                <p>I graduated in computer science from UC Santa Cruz in June 2026. I build backend APIs, React apps, and community tools.</p>
-                <p>Recent work includes usage metering and Stripe billing at <strong>FlyRank AI</strong>, and Django REST fleet reporting at <strong>GBCS Group</strong>.</p>
-                <p>I like taking ideas from zero to shipped and putting them in front of real users.</p>
+                <p>I finished my computer science degree at UC Santa Cruz in June 2026. I mostly work on backends, and I use React for the front end.</p>
+                <p>In summer 2026 I interned at <strong>FlyRank AI</strong>, where I built a usage tracking and billing API and connected it to Stripe. Before that I was at <strong>GBCS Group</strong>, writing Django endpoints for a fleet management dashboard.</p>
+                <p>In my own time I make Discord bots and small websites, mostly for people who play osu! and MCC Island.</p>
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 {badges.map(b => <img key={b.alt} src={b.src} alt={b.alt} className="h-6.5 rounded" onError={e => e.currentTarget.remove()} />)}
@@ -129,9 +132,10 @@ export function App() {
         <svg viewBox="0 0 1200 121" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="block h-[121px] w-full bg-[#ffd9c2]"><path d={pines} fill="#25213f" /></svg>
         <div className="wrap grid gap-x-16 gap-y-8 pt-10 pb-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div>
-            <h2>Let's work together</h2>
-            <p className="mt-4 max-w-[40ch] text-lg">Whether it's a project, an opportunity, or just a hello, reach out.</p>
+            <h2>Get in touch</h2>
+            <p className="mt-4 max-w-[40ch] text-lg">I'm open to remote jobs or relocating. Send me an email or a Discord message.</p>
             <div className="mt-6 flex flex-wrap gap-2.5">
+              <a className="btn" href="Mike_Chen_Resume.pdf" target="_blank" rel="noopener">Resume</a>
               <a className="btn" href="https://github.com/mikechen04" target="_blank" rel="noopener">GitHub</a>
               <a className="btn" href="https://www.linkedin.com/in/mike-chen-163733254/" target="_blank" rel="noopener">LinkedIn</a>
             </div>

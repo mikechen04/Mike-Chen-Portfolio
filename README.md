@@ -38,4 +38,4 @@ This is the homepage. The source is in `simple-src/`, and the built `index.html`
 - `src/scene.ts`: the 3D mountain lake
 - `src/beui/`: component source copied from beUI (MIT licence, included)
 
-Projects are listed separately in the two versions, so update both when you add one.
+Projects are listed separately in the two versions, so update both when you add one. Both link to `Mike_Chen_Resume.pdf` in the repo root; replace that file to update the resume.
