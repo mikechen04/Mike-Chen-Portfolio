@@ -4,10 +4,12 @@ https://portfolio.aheriez.cafe
 
 There are two versions, linked to each other:
 
-- `/drive/`: a 3D night drive built with three.js, from a café at sunset, past a billboard for each project, to sunrise on the coast
+- `/drive/`: a 3D night drive built with three.js, from a café at sunset, past billboards for three projects, to sunrise on the coast
 - `/`: a regular one-page portfolio with the same theme, built with React, [beUI](https://beui.dev) components, and three.js
 
 The git tag `night-drive-v1` marks the drive as it was first finished.
+
+`music/` holds the background song and the small player both versions share. To change the song, replace `campfire.mp3` and update the length and credit at the top of `player.js`, plus the credit in each footer. The current song is [A Small Fire Will Do](https://opengameart.org/content/a-small-fire-will-do-calming-loop) by Cal McEachern (CC0).
 
 ## The drive
 
@@ -38,4 +40,4 @@ This is the homepage. The source is in `simple-src/`, and the built `index.html`
 - `src/scene.ts`: the 3D mountain lake
 - `src/beui/`: component source copied from beUI (MIT licence, included)
 
-Projects are listed separately in the two versions, so update both when you add one. Both link to `Mike_Chen_Resume.pdf` in the repo root; replace that file to update the resume.
+The homepage lists every project. The drive only has the main three, and opens the homepage when you scroll past the end. Each version has its own copy of the words, so update both when a shared project changes. Both link to `Mike_Chen_Resume.pdf` in the repo root; replace that file to update the resume.

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Car } from 'lucide-react';
+import { ArrowUpRight, Car, Volume2, VolumeX } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from '@/components/motion/copy-button';
@@ -7,7 +7,8 @@ import { SharedLayoutBg } from '@/components/motion/shared-layout-bg';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/motion/tabs';
 import { TiltCard } from '@/components/motion/tilt-card';
 import { SPRING_LAYOUT } from '@/lib/ease';
-import { badges, contacts, kinds, projects, skills, type Kind, type Project } from './content';
+import { createPlayer } from '../../music/player.js';
+import { contacts, kinds, projects, skills, type Kind, type Project } from './content';
 
 const PAPER = '#fff3ea';
 
@@ -25,6 +26,18 @@ function Lake() {
     return () => { gone = true; stop?.(); };
   }, []);
   return <canvas ref={ref} aria-hidden="true" className={`absolute inset-0 size-full transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`} />;
+}
+
+// Off until someone asks for it
+function MusicButton() {
+  const player = useRef<ReturnType<typeof createPlayer>>(null);
+  const [on, setOn] = useState(false);
+  const toggle = () => {
+    player.current ??= createPlayer('music/campfire.mp3');
+    on ? player.current.stop() : player.current.play(); setOn(!on);
+  };
+  const Icon = on ? Volume2 : VolumeX;
+  return <button type="button" onClick={toggle} aria-label="Music" aria-pressed={on} title={on ? 'Turn music off' : 'Turn music on'} className="link grid min-h-11 min-w-11 cursor-pointer place-items-center"><Icon aria-hidden="true" className="size-5.5" /></button>;
 }
 
 function Card({ p, wide = '' }: { p: Project; wide?: string }) {
@@ -54,7 +67,7 @@ function Work() {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <h2>Work</h2>
           <TabsList wrapperClassName="w-auto" aria-label="Filter projects" className="bg-card">
-            {kinds.map(k => <TabsTrigger key={k} value={k} className="min-h-11 px-4 text-base">{k}</TabsTrigger>)}
+            {kinds.map(k => <TabsTrigger key={k} value={k} className="min-h-11 px-2 text-base min-[375px]:px-4">{k}</TabsTrigger>)}
           </TabsList>
         </div>
         <TabsContent value={kind} className="mt-7">
@@ -85,6 +98,7 @@ export function App() {
         <nav aria-label="Main" className="wrap flex w-full items-center gap-1 py-3 font-head text-lg font-semibold">
           <a href="#top" className="link -ml-3 mr-auto text-[22px] font-bold">Mike Chen</a>
           <a href="#work" className="link">Work</a><a href="#about" className="link">About</a><a href="#contact" className="link">Contact</a>
+          <MusicButton />
         </nav>
         <div className="wrap w-full pt-[clamp(12px,3.5vh,44px)]">
           <h1>Hi, I'm Mike Chen</h1>
@@ -102,16 +116,13 @@ export function App() {
         <Work />
 
         <section id="about" className="bg-[#ffd9c2]">
-          <div className="wrap grid gap-x-16 gap-y-10 py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="wrap grid grid-cols-1 gap-x-16 gap-y-10 py-20 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div>
               <h2>About</h2>
               <div className="mt-5 max-w-[58ch] space-y-4 text-lg">
                 <p>I finished my computer science degree at UC Santa Cruz in June 2026. I mostly work on backends, and I use React for the front end.</p>
                 <p>In summer 2026 I interned at <strong>FlyRank AI</strong>, where I built a usage tracking and billing API and connected it to Stripe. Before that I was at <strong>GBCS Group</strong>, writing Django endpoints for a fleet management dashboard.</p>
                 <p>In my own time I make Discord bots and small websites, mostly for people who play osu! and MCC Island.</p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {badges.map(b => <img key={b.alt} src={b.src} alt={b.alt} className="h-6.5 rounded" onError={e => e.currentTarget.remove()} />)}
               </div>
             </div>
             <div>
@@ -130,7 +141,7 @@ export function App() {
 
       <footer id="contact" className="bg-[#25213f] text-[#fff3ea]">
         <svg viewBox="0 0 1200 121" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="block h-[121px] w-full bg-[#ffd9c2]"><path d={pines} fill="#25213f" /></svg>
-        <div className="wrap grid gap-x-16 gap-y-8 pt-10 pb-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="wrap grid grid-cols-1 gap-x-16 gap-y-8 pt-10 pb-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div>
             <h2>Get in touch</h2>
             <p className="mt-4 max-w-[40ch] text-lg">I'm open to remote jobs or relocating. Send me an email or a Discord message.</p>
@@ -150,7 +161,7 @@ export function App() {
               </li>
             ))}
           </SharedLayoutBg>
-          <p className="text-[15px] text-[#d8cfe6] md:col-span-2">&copy; 2026 Mike Chen. Built with three.js, <a className="underline" href="https://beui.dev/" target="_blank" rel="noopener">beUI</a>, <a className="underline" href="https://statusbadges.me/start" target="_blank" rel="noopener">Status Badges</a>, and <a className="underline" href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+          <p className="text-[15px] text-[#d8cfe6] md:col-span-2">&copy; 2026 Mike Chen. Built with <a className="underline" href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>, <a className="underline" href="https://beui.dev/" target="_blank" rel="noopener">beUI</a>, and <a className="underline" href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>. Music by <a className="underline" href="https://opengameart.org/content/a-small-fire-will-do-calming-loop" target="_blank" rel="noopener">Cal McEachern</a>.</p>
         </div>
       </footer>
     </>

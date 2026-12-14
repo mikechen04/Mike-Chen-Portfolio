@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mike Chen | Software Engineer</title>
-<meta name="claude:search" content="Personal portfolio of a software engineer, told as a 3D night drive. Scrolling drives a small car from a roadside café at sunset past a billboard for each project to sunrise on the coast. Includes a star-tapping rhythm game and contact details.">
+<meta name="claude:search" content="Personal portfolio of a software engineer, told as a 3D night drive. Scrolling drives a small car from a roadside café at sunset past billboards for three projects to sunrise on the coast. Includes a star-tapping rhythm game and contact details.">
 <meta name="description" content="Projects, resume, and contact info for Mike Chen, a software engineer who graduated from UC Santa Cruz in 2026.">
 <meta name="theme-color" content="#46598a">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌠</text></svg>">
@@ -23,6 +23,7 @@
   <a href="#projects">Work</a>
   <a href="#contact">Contact</a>
   <a class="quick" href="../index.html">Simple version</a>
+  <button id="noise" aria-label="Sound" aria-pressed="false" title="Music and click sounds"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>
 </header>
 
 <!-- Each data-stop is a place the car pulls up to. The camera for each one is in js/world.js -->
@@ -47,12 +48,6 @@
     <p>I finished my computer science degree at UC Santa Cruz in June 2026. I mostly work on backends, and I use React for the front end.</p>
     <p>In summer 2026 I interned at FlyRank AI, where I built a usage tracking and billing API and connected it to Stripe. Before that I was at GBCS Group, writing Django endpoints for a fleet management dashboard.</p>
     <p>In my own time I make Discord bots and small websites, mostly for people who play osu! and MCC Island.</p>
-    <div class="live">
-      <img src="https://api.statusbadges.me/badge/status/153640661554298880?simple=true&style=for-the-badge" alt="Discord status" onerror="this.remove()">
-      <img src="https://api.statusbadges.me/badge/vscode/153640661554298880?style=for-the-badge" alt="VS Code activity" onerror="this.remove()">
-      <img src="https://api.statusbadges.me/badge/playing/153640661554298880?style=for-the-badge" alt="Game being played" onerror="this.remove()">
-      <a href="https://api.statusbadges.me/openspotify/153640661554298880" target="_blank" rel="noopener"><img src="https://api.statusbadges.me/badge/spotify/153640661554298880?style=for-the-badge" alt="Spotify activity" onerror="this.parentNode.remove()"></a>
-    </div>
   </div>
 </section>
 
@@ -91,62 +86,13 @@
     <div class="row"><a class="btn" href="https://mikechen04.github.io/IEtracker/" target="_blank" rel="noopener">Open the tracker</a></div>
   </div>
 </article>
-<article data-stop="deranker" data-name="deranker checker">
-  <div class="sign">
-    <p class="kind">Website</p>
-    <h3>deranker checker</h3>
-    <p>Type in an osu! username to see roughly how many of their plays are on score v2.</p>
-    <div class="row"><a class="btn" href="https://deranker.aheriez.cafe" target="_blank" rel="noopener">Check a player</a></div>
-  </div>
-</article>
-<article class="right" data-stop="anime" data-name="SharedAnime">
-  <div class="sign">
-    <p class="kind">Website</p>
-    <h3>SharedAnime</h3>
-    <p>Add your friends' MyAnimeList or AniList usernames and see which anime you've all finished.</p>
-    <div class="row"><a class="btn" href="https://anime.aheriez.cafe/" target="_blank" rel="noopener">Open SharedAnime</a></div>
-  </div>
-</article>
-<article data-stop="compat" data-name="Ultimate Compatibility Test">
-  <div class="sign">
-    <p class="kind">Website</p>
-    <h3>Ultimate Compatibility Test</h3>
-    <p>Type in two osu! usernames and get a compatibility score. Totally accurate, of course.</p>
-    <div class="row"><a class="btn" href="https://compatibility.aheriez.cafe/" target="_blank" rel="noopener">Take the test</a></div>
-  </div>
-</article>
-<article class="right" data-stop="bba" data-name="BBA Statistics Bot">
+<article data-stop="bba" data-name="BBA Statistics Bot">
   <div class="sign">
     <p class="kind">Discord bot</p>
     <h3>BBA Statistics Bot</h3>
     <p class="stat"><span aria-hidden="true">★</span> 200 current users</p>
     <p>Looks up Battle Box Arena stats from MCC Island, compares two players, and keeps leaderboards.</p>
     <div class="row"><a class="btn" href="https://github.com/mikechen04/bba-statistics" target="_blank" rel="noopener">View on GitHub</a></div>
-  </div>
-</article>
-<article data-stop="gacha" data-name="osu! Gacha Helper">
-  <div class="sign">
-    <p class="kind">Discord bot</p>
-    <h3>osu! Gacha Helper</h3>
-    <p class="stat"><span aria-hidden="true">★</span> 10 current users</p>
-    <p>Works out which osu! gacha maps are worth farming and messages you when something is listed cheap.</p>
-    <div class="row"><a class="btn" href="https://github.com/mikechen04/osugacha-helper" target="_blank" rel="noopener">View on GitHub</a></div>
-  </div>
-</article>
-<article class="right" data-stop="mikebot" data-name="MikeBot">
-  <div class="sign">
-    <p class="kind">Discord bot</p>
-    <h3>MikeBot</h3>
-    <p>Does the small stuff in a server, like coin flips, dice rolls, avatars, and a magic 8 ball.</p>
-    <div class="row"><a class="btn" href="https://github.com/mikechen04/mike-bot" target="_blank" rel="noopener">View on GitHub</a></div>
-  </div>
-</article>
-<article data-stop="video" data-name="videotools">
-  <div class="sign">
-    <p class="kind">Tool</p>
-    <h3>videotools</h3>
-    <p>Downloads videos from YouTube, TikTok, and other sites as MP3 or MP4. It can trim them too.</p>
-    <div class="row"><a class="btn" href="https://github.com/mikechen04/videotools" target="_blank" rel="noopener">View on GitHub</a></div>
   </div>
 </article>
 </div>
@@ -167,16 +113,22 @@
     <p>I'm open to remote jobs or relocating. Send me an email or a Discord message.</p>
     <ul class="ways">
       <li><span><small>Discord</small>aheriez</span><button class="btn" data-copy="aheriez" aria-label="Copy Discord username">Copy</button></li>
-      <li><span><small>Personal email</small>1027mikechen@gmail.com</span><button class="btn alt" data-copy="1027mikechen@gmail.com" aria-label="Copy personal email">Copy</button></li>
-      <li><span><small>UCSC email</small>mimichen@ucsc.edu</span><button class="btn alt" data-copy="mimichen@ucsc.edu" aria-label="Copy UCSC email">Copy</button></li>
+      <li><span><small>Email</small>1027mikechen@gmail.com</span><button class="btn alt" data-copy="1027mikechen@gmail.com" aria-label="Copy email">Copy</button></li>
     </ul>
     <div class="row">
       <a class="btn alt" href="../Mike_Chen_Resume.pdf" target="_blank" rel="noopener">Resume</a>
       <a class="btn alt" href="https://github.com/mikechen04" target="_blank" rel="noopener">GitHub</a>
       <a class="btn alt" href="https://www.linkedin.com/in/mikechen04/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
-    <footer><p class="foot">&copy; 2026 Mike Chen. Built with three.js, <a href="https://statusbadges.me/start" target="_blank" rel="noopener">Status Badges</a>, and <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>.</p></footer>
+    <footer><p class="foot">&copy; 2026 Mike Chen. Built with <a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a> and <a href="https://pages.github.com/" target="_blank" rel="noopener">GitHub Pages</a>. Music by <a href="https://opengameart.org/content/a-small-fire-will-do-calming-loop" target="_blank" rel="noopener">Cal McEachern</a>.</p></footer>
   </div>
+</section>
+
+<!-- Scrolling to the end of this opens the homepage (see js/main.js) -->
+<section id="onward">
+  <h2>That's the end of the road</h2>
+  <p>Keep scrolling to see the rest of my projects.</p>
+  <a class="btn" href="../index.html">Go to the full portfolio</a>
 </section>
 </main>
 

@@ -34,8 +34,8 @@ const POWER = [1.9, 1.5, .75, 2.2];
 const NIGHT = [.25, .75, 1, .1];
 
 /* ── Billboards ── */
-// In road order. Each shows previews/<name>.webp, a 2:1 screenshot of the project. They spread evenly over 315 m.
-const boards = ['circle', 'island', 'deranker', 'anime', 'compat', 'bba', 'gacha', 'mikebot', 'video'].map((name, i, all) => ({ name, d: 92 + i * 315 / (all.length - 1), side: i % 2 ? -1 : 1 }));
+// In road order. Each shows previews/<name>.webp, a 2:1 screenshot of the project. They are 130 m apart.
+const boards = ['circle', 'island', 'bba'].map((name, i) => ({ name, d: 120 + i * 130, side: i % 2 ? -1 : 1 }));
 
 /* ── Where the car and camera are at each stop ──
    car: [d, off]   cam and look: [d, x, height]   t: time of night, 0 to 3
@@ -48,7 +48,7 @@ const STOPS = {
   contact: { car: [519, 5], cam: [503, -2, 4.2], look: [600, 11, 8], tall: [600, 36, -11], t: 3 },
 };
 boards.forEach((b, i) => {
-  STOPS[b.name] = { car: [b.d - 16, 1.8], cam: [b.d - 27, b.side > 0 ? -1 : 5.5, 2.9], look: [b.d, b.side * 4.2, 4.1], tall: [b.d, b.side * 11, -2.6], t: lerp(.7, 2, min(1, i / 5)) };
+  STOPS[b.name] = { car: [b.d - 16, 1.8], cam: [b.d - 27, b.side > 0 ? -1 : 5.5, 2.9], look: [b.d, b.side * 4.2, 4.1], tall: [b.d, b.side * 11, -2.6], t: lerp(.7, 2, i / (boards.length - 1)) };
 });
 
 const NOISE = `

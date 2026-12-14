@@ -26,14 +26,5 @@ export const skills = [
 
 export const contacts = [
   ['Discord', 'aheriez'],
-  ['Personal email', '1027mikechen@gmail.com'],
-  ['UCSC email', 'mimichen@ucsc.edu'],
+  ['Email', '1027mikechen@gmail.com'],
 ] as const;
-
-const badge = (path: string, alt: string) => ({ src: `https://api.statusbadges.me/badge/${path}style=for-the-badge`, alt });
-export const badges = [
-  badge('status/153640661554298880?simple=true&', 'Discord status'),
-  badge('vscode/153640661554298880?', 'VS Code activity'),
-  badge('playing/153640661554298880?', 'Game being played'),
-  badge('spotify/153640661554298880?', 'Spotify activity'),
-];

@@ -8,7 +8,7 @@ const SHAPES = [
 const BEAT = .6, AHEAD = 1.05, LATE = .2;
 const NOTES = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
 
-export function initGame({ reduced }) {
+export function initGame({ reduced, onPlay }) {
   const $ = id => document.getElementById(id);
   const box = $('play'), cv = $('game'), g = cv.getContext('2d');
   let W = 0, H = 0, stars = [], t0 = 0, on = false, score = 0, combo = 0, best = 0, beat = 0, pops = [], mouse = [0, 0], ac;
@@ -37,7 +37,7 @@ export function initGame({ reduced }) {
       b += 3;
     });
     score = combo = best = beat = 0; pops = []; on = true; t0 = performance.now() / 1000;
-    box.classList.add('playing'); hud(); requestAnimationFrame(loop);
+    box.classList.add('playing'); onPlay(true); hud(); requestAnimationFrame(loop);
   }
   function hud() { $('score').textContent = 'Score ' + score.toLocaleString('en-US'); $('combo').textContent = 'Combo ' + combo; }
   function judge(s, pts) {
@@ -56,7 +56,7 @@ export function initGame({ reduced }) {
     if (Math.hypot(x - sx, y - sy) <= R() * 1.35) judge(s, e < .07 ? 300 : e < .13 ? 100 : e < .25 ? 50 : 0);
   }
   function finish() {
-    on = false; box.classList.remove('playing');
+    on = false; box.classList.remove('playing'); onPlay(false);
     const n = stars.filter(s => s.got).length, acc = Math.round(stars.reduce((a, s) => a + s.got, 0) / (stars.length * 3));
     $('result').textContent = `${n} of ${stars.length} stars, ${acc}% accuracy, best combo ${best}`;
     $('start').textContent = 'Play again'; draw();

@@ -1,3 +1,4 @@
+import { createPlayer } from '../../music/player.js';
 import { initGame } from './game.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,7 +13,42 @@ for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('cl
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
 });
 
-initGame({ reduced });
+/* ── Sound: starts on the first click, tap or key press, unless it was turned off last time ── */
+const player = createPlayer('../music/campfire.mp3'), noise = $('#noise');
+let saved; try { saved = localStorage.sound; } catch { /* storage blocked */ }
+function setSound(on) {
+  on ? player.play() : player.stop();
+  noise.setAttribute('aria-pressed', on); $('#sound').checked = on;
+}
+noise.addEventListener('click', () => {
+  const on = noise.getAttribute('aria-pressed') !== 'true';
+  setSound(on); try { localStorage.sound = saved = on ? 'on' : 'off'; } catch { saved = on ? 'on' : 'off'; }
+});
+const first = e => {
+  if (e.type === 'keydown' && /^(Escape|Tab|Shift|Control|Alt|Meta)$/.test(e.key)) return;
+  removeEventListener('click', first, true); removeEventListener('keydown', first, true);
+  if (saved === 'off') $('#sound').checked = false;
+  else if (!e.target.closest?.('#noise')) setSound(true);
+};
+addEventListener('click', first, true); addEventListener('keydown', first, true);
+addEventListener('click', e => { if (e.target.closest('a,button,label')) player.click(); });
+
+initGame({ reduced, onPlay: player.duck });
+
+/* ── The end of the road: stay at the bottom for a moment and the homepage opens ── */
+let leave;
+addEventListener('scroll', () => {
+  const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+  if (!end) { clearTimeout(leave); leave = 0; document.body.classList.remove('leaving'); }
+  else leave ||= setTimeout(() => {
+    document.body.classList.add('leaving');
+    leave = setTimeout(() => {
+      // Park at the contact sign first, so the Back button doesn't land here and leave again
+      $('#contact').scrollIntoView({ behavior: 'instant' }); location.href = '../index.html';
+    }, 380);
+  }, 500);
+}, { passive: true });
+addEventListener('pageshow', () => document.body.classList.remove('leaving'));
 
 /* ── The drive: scroll position gives two neighbouring stops and how far between them we are ── */
 const stops = [...document.querySelectorAll('[data-stop]')];
@@ -20,7 +56,6 @@ let mids = [];
 function measure() {
   mids = stops.map(s => { const r = s.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
   mids[0] = innerHeight / 2;
-  mids[mids.length - 1] = document.documentElement.scrollHeight - innerHeight / 2;
 }
 function progress() {
   const y = scrollY + innerHeight / 2;
