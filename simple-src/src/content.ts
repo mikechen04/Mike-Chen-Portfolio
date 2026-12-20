@@ -3,7 +3,7 @@ export const kinds = ['All', 'Websites', 'Discord bots', 'Tools'] as const;
 export type Kind = (typeof kinds)[number];
 export type Project = { id: string; kind: Kind; name: string; text: string; href: string; action: string; stat?: [number, string] };
 
-// Projects with a stat go under Featured, in this order. The rest go under More projects.
+// Every project is listed under All projects. The ones with a stat are also under Featured. Both keep this order.
 export const projects: Project[] = [
   { id: 'circle', kind: 'Websites', name: 'circle e-friend finder', stat: [4000, 'signups at launch'], text: "A place for osu! players to find friends and chat. It's retired now, but the site is still up to look at.", href: 'https://osu.aheriez.cafe/', action: 'Visit circle' },
   { id: 'island', kind: 'Websites', name: 'MCCI Island Exchange Tracker', text: 'Finds items on the MCC Island market that are listed below their usual price, so you can flip them.', href: 'https://mikechen04.github.io/IEtracker/', action: 'Open the tracker' },

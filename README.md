@@ -35,7 +35,7 @@ This is the homepage. The source is in `simple-src/`, and the built `index.html`
     npm run dev      # preview while editing
     npm run build    # write the finished page to the repo root
 
-- `src/content.ts`: projects, skills, and contact details. Projects with a `stat` (a user count) go in the Featured section
+- `src/content.ts`: projects, skills, and contact details. Projects with a `stat` (a user count) are also shown in the Featured section
 - `src/App.tsx`: the page
 - `src/scene.ts`: the 3D mountain lake
 - `src/beui/`: component source copied from beUI (MIT licence, included)

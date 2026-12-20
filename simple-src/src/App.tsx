@@ -70,6 +70,7 @@ function Card({ p }: { p: Project }) {
       <TiltCard max={6} glare={false} className="h-full">
         <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl bg-card p-6">
           <h3 className="font-head text-[28px] leading-[1.1] font-bold">{p.name}</h3>
+          {p.stat && <p className="mt-1 font-head text-xl font-semibold text-primary"><span aria-hidden="true">★ </span><NumberTicker value={p.stat[0]} locale="en-US" /> {p.stat[1]}</p>}
           <p className="mt-2 mb-5 max-w-[52ch]">{p.text}</p>
           <Action p={p} className="text-primary" />
         </a>
@@ -80,15 +81,15 @@ function Card({ p }: { p: Project }) {
 
 function Work() {
   const [kind, setKind] = useState<Kind>('All');
-  const shown = projects.filter(p => !p.stat && (kind === 'All' || p.kind === kind));
+  const shown = projects.filter(p => kind === 'All' || p.kind === kind);
   return (
     <section id="work" className="wrap pt-6 pb-20">
       <h2>Featured</h2>
       <Featured />
       <Tabs value={kind} onValueChange={setKind} className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h2>More projects</h2>
-          <TabsList wrapperClassName="w-auto" aria-label="Filter more projects" className="bg-card">
+          <h2>All projects</h2>
+          <TabsList wrapperClassName="w-auto" aria-label="Filter projects" className="bg-card">
             {kinds.map(k => <TabsTrigger key={k} value={k} className="min-h-11 px-2 text-base min-[375px]:px-4">{k}</TabsTrigger>)}
           </TabsList>
         </div>
