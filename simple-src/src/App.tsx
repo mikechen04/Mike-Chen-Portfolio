@@ -40,16 +40,38 @@ function MusicButton() {
   return <button type="button" onClick={toggle} aria-label="Music" aria-pressed={on} title={on ? 'Turn music off' : 'Turn music on'} className="link grid min-h-11 min-w-11 cursor-pointer place-items-center"><Icon aria-hidden="true" className="size-5.5" /></button>;
 }
 
-function Card({ p, wide = '' }: { p: Project; wide?: string }) {
+const Action = ({ p, className }: { p: Project; className: string }) => (
+  <span className={`mt-auto flex items-center gap-1 font-medium underline-offset-4 group-hover:underline ${className}`}>{p.action}<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+);
+
+function Featured() {
+  return (
+    <ul className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      {projects.map(p => p.stat && (
+        <li key={p.id}>
+          <TiltCard max={4} glare={false} className="h-full">
+            <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl bg-foreground p-6 text-background sm:p-8">
+              <h3 className="font-head text-[32px] leading-[1.1] font-bold">{p.name}</h3>
+              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-head text-2xl font-semibold text-[#ffd866]"><span aria-hidden="true">★</span><span className="text-[44px] leading-none font-bold"><NumberTicker value={p.stat[0]} locale="en-US" /></span> {p.stat[1]}</p>
+              <p className="mt-3 mb-6 max-w-[52ch] text-lg leading-normal">{p.text}</p>
+              <Action p={p} className="text-[#ffb59e]" />
+            </a>
+          </TiltCard>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Card({ p }: { p: Project }) {
   const reduce = useReducedMotion();
   return (
-    <motion.li layout={!reduce} transition={SPRING_LAYOUT} initial={reduce ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: .12 } }} className={wide}>
-      <TiltCard max={wide ? 3 : 6} glare={false} className="h-full">
+    <motion.li layout={!reduce} transition={SPRING_LAYOUT} initial={reduce ? false : { opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: .12 } }}>
+      <TiltCard max={6} glare={false} className="h-full">
         <a href={p.href} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl bg-card p-6">
           <h3 className="font-head text-[28px] leading-[1.1] font-bold">{p.name}</h3>
-            {p.stat && <p className="mt-1 font-head text-xl font-semibold text-primary"><span aria-hidden="true">★ </span><NumberTicker value={p.stat[0]} locale="en-US" /> {p.stat[1]}</p>}
           <p className="mt-2 mb-5 max-w-[52ch]">{p.text}</p>
-          <span className="mt-auto flex items-center gap-1 font-medium text-primary underline-offset-4 group-hover:underline">{p.action}<ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+          <Action p={p} className="text-primary" />
         </a>
       </TiltCard>
     </motion.li>
@@ -58,22 +80,22 @@ function Card({ p, wide = '' }: { p: Project; wide?: string }) {
 
 function Work() {
   const [kind, setKind] = useState<Kind>('All');
-  const shown = projects.filter(p => kind === 'All' || p.kind === kind);
-  // Stretch the circle card when that leaves no gap in the last row, at two and three columns
-  const fill = `${shown.length % 2 ? 'sm:col-span-2' : ''} ${shown.length % 3 === 2 ? 'lg:col-span-2' : 'lg:col-span-1'}`;
+  const shown = projects.filter(p => !p.stat && (kind === 'All' || p.kind === kind));
   return (
     <section id="work" className="wrap pt-6 pb-20">
-      <Tabs value={kind} onValueChange={setKind}>
+      <h2>Featured</h2>
+      <Featured />
+      <Tabs value={kind} onValueChange={setKind} className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h2>Work</h2>
-          <TabsList wrapperClassName="w-auto" aria-label="Filter projects" className="bg-card">
+          <h2>More projects</h2>
+          <TabsList wrapperClassName="w-auto" aria-label="Filter more projects" className="bg-card">
             {kinds.map(k => <TabsTrigger key={k} value={k} className="min-h-11 px-2 text-base min-[375px]:px-4">{k}</TabsTrigger>)}
           </TabsList>
         </div>
         <TabsContent value={kind} className="mt-7">
           <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
-              {shown.map(p => <Card key={p.id} p={p} wide={p.id === 'circle' ? fill : undefined} />)}
+              {shown.map(p => <Card key={p.id} p={p} />)}
             </AnimatePresence>
           </ul>
         </TabsContent>
